@@ -7,10 +7,10 @@
 仓库地址：<https://github.com/matthewhand/audio.cpp-hub>
 
 > **本 fork 的增量。** 本仓库跟随上游，并额外提供：
-> - `/api` 与 `/v1` 的安全与生命周期加固（路径穿越、SSRF、CSRF、token 落盘、实例原子启动）——拟提交上游 PR #____
-> - 模型/GGUF 下载的 SHA-256 锁定与校验——拟提交上游 PR #____
-> - 实时语音转写透传，以及按实例的请求与延迟指标——拟提交上游 PR #____
-> - 启动实例前的主机内存/swap 守卫——拟提交上游 PR #____
+> - `/api` 与 `/v1` 的安全与生命周期加固（路径穿越、SSRF、CSRF、token 落盘、实例原子启动）——拟提交上游 PR
+> - 模型/GGUF 下载的 SHA-256 锁定与校验——拟提交上游 PR
+> - 实时语音转写透传，以及按实例的请求与延迟指标——拟提交上游 PR
+> - 启动实例前的主机内存/swap 守卫——拟提交上游 PR
 > - 多机语音农场的 LAN fan-out 路由（统一的 OpenAI 兼容入口）
 > - 基于设计令牌体系的 Studio v3 Web UI（PWA、WCAG 2.1 AA、hash 路由）
 > - 比上游更完整的模型目录
@@ -22,10 +22,9 @@
 
 ## 演示
 
-以下片段均从运行中的 Web UI 实拍（Playwright 录屏 + ffmpeg 转码），非设计稿。
-短视频用 `<video>`（WebM + 海报帧，首屏不整段加载），较老的 GIF 直接内联。
+以下动画均从运行中的 Web UI 实拍截图经 Playwright + `ffmpeg` 拼接生成（非设计稿），全部以原生 Markdown GIF 内联展示，可在 GitHub 页面直接循环播放。
 
-**总览：模型列表与就绪实例** — 左侧是可启动的模型清单与实例卡片（此处 BreezeTTS 实例状态为 READY），选中模型后右侧进入对应工作台。
+**总览：就绪实例、高级参数、命令面板与双语切换** — 左侧展示就绪实例与实时内存 / 显存遥测，右侧切换模型参数面板、`Ctrl/Cmd-K` 命令面板与中英界面。
 
 ![hub-overview](docs/assets/hub-overview.gif)
 
@@ -33,24 +32,15 @@
 
 ![hub-tts](docs/assets/hub-tts.gif)
 
-**启动实例** — 填写权重路径与设备、启动模型，等待健康检查通过后变为「就绪」。
+**实时面板与可观测性** — 依次展示任务动态与队列（SSE 实时推流）、操作历史、请求与延迟（`#/requests`）、用量与性能看板（`#/stats`）及下载管理。
 
-<video src="docs/media/instance-start.webm" poster="docs/media/instance-start.poster.png" width="640" controls preload="none" loop muted playsinline></video>
+![hub-panels](docs/assets/hub-panels.gif)
 
-**操作历史** — 页头 🕘 打开操作历史，行内展开记录详情，参考音频与结果音频可回听。
+**主题切换、界面模式与启动弹窗** — 浅色 / 深色主题切换、经典 / 流程 / 驾驶舱三种界面模式，以及启动模型实例弹窗。
 
-<video src="docs/media/history.webm" poster="docs/media/history.poster.png" width="640" controls preload="none" loop muted playsinline></video>
+![hub-themes-modes](docs/assets/hub-themes-modes.gif)
 
-**下载管理** — 页头 ⬇️ 打开下载管理，查看权重下载进度，可暂停 / 续传 / 一键填入启动表单。
-
-<video src="docs/media/downloads.webm" poster="docs/media/downloads.poster.png" width="640" controls preload="none" loop muted playsinline></video>
-
-**主题切换** — 跟随系统 / 浅色 / 深色三态，首屏无闪烁（见 `web/boot.js`）。
-
-<video src="docs/media/theme-switch.webm" poster="docs/media/theme-switch.poster.png" width="640" controls preload="none" loop muted playsinline></video>
-
-> 素材由 `scripts/record-demos.cjs` 从**真实运行的 hub** 录制，场景清单与重录方式见
-> [`docs/media/README.md`](docs/media/README.md)。
+> 演示 GIF 由 `scripts/capture-readme-gifs.cjs` 从**真实运行的 hub** 截屏拼接，另有 `scripts/record-demos.cjs` 供本地录制 WebM / MP4；重录方式见 [`docs/media/README.md`](docs/media/README.md)。
 
 ## 架构图
 

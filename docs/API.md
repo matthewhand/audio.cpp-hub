@@ -122,8 +122,8 @@ Kokoro 82M 的 `text_chunk_size` 可作为 `options.text_chunk_size` 传给异�
 最小值为 1。留空时由兼容引擎按语言选择默认值（中文和日语为 100，其他语言为 240）。
 日语语音需要含 UniDic 资源的 GGUF。
 
-音素输入需要引擎支持的字符串数组，时间戳是音素组对齐数据。Hub 的异步 TTS 结果仅保存音频及其元数据。
-这两个选项和音色混合目前没有对应的面板控件。
+音素输入需要引擎支持的字符串数组，时间戳是音素组对齐数据。当 Kokoro 开启 `return_timestamps=true` 时，Hub 的异步 TTS 历史结果会同时保存音频和逐音素时间戳（可在 TTS 高级参数面板中通过“保存音素组时间戳”复选框控制）。
+这三个选项均已在 TTS 高级设置面板中提供控件：`phonemes`（文本域，由 `paramSchema.type: string_array` 自动渲染）、`return_timestamps`（复选框，由 `paramSchema.type: boolean` 自动渲染）以及 `voice_blend`（字符串输入，`adv-voice_blend` 控件）。
 
 Kokoro 的高级参数支持可选的音色混合表达式。客户端通过 `options.voice_id` 传入
 `af_heart+af_bella`（等权）或 `af_heart(2)+af_bella(1)`（加权），适用于异步 TTS 请求

@@ -271,8 +271,10 @@ func TestSSEStreamGapFrameReportsMissedEvents(t *testing.T) {
 	}
 
 	close(w.release)
-	qa135Eventually(t, func() bool { return strings.Contains(w.snapshot(), "event: stream.gap") },
-		"client was never told about the missed notifications")
+	qa135Eventually(t, func() bool {
+		s := w.snapshot()
+		return strings.Contains(s, "event: stream.gap") && strings.Contains(s, "event: flood")
+	}, "client never received stream.gap followed by the next delivered event")
 	body := w.snapshot()
 	if got := strings.Count(body, "event: stream.gap"); got != 1 {
 		t.Fatalf("gap frames=%d, want exactly 1: %q", got, body)

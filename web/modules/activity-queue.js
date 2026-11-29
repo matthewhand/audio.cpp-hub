@@ -53,7 +53,7 @@ const ACTIVE = new Set(["RUNNING", "QUEUED"]);
 const ORDER = { RUNNING: 0, QUEUED: 1, DONE: 2, FAILED: 2, CANCELLED: 2 };
 
 let opened = false, rows = [], stale = true, streamLive = false;
-let poll = null, stream = null, inFlight = null, generation = 0;
+let poll = null, stream = null, inFlight = null, generation = 0, reconcileQueued = false;
 let streamRetry = null, streamRetryDelay = STREAM_RETRY_INITIAL_MS;
 const pending = new Set();
 
@@ -156,9 +156,12 @@ function render() {
     target.focus({ preventScroll: true });
   }
 }
-async function reconcile() {
+async function reconcile({ fresh = false } = {}) {
   if (!opened) return;
-  if (inFlight) return inFlight;
+  if (inFlight) {
+    if (fresh) reconcileQueued = true;
+    return inFlight;
+  }
   const current = generation;
   const request = Api.list("/api/tasks").then(tasks => {
     if (opened && current === generation) {
@@ -169,7 +172,13 @@ async function reconcile() {
     if (opened && current === generation) stale = true;
   }).finally(() => {
     if (inFlight === request) inFlight = null;
-    if (opened && current === generation) render();
+    if (opened && current === generation) {
+      render();
+      if (reconcileQueued && !document.hidden) {
+        reconcileQueued = false;
+        void reconcile();
+      }
+    }
   });
   inFlight = request;
   return request;
@@ -216,7 +225,7 @@ function eventReceived(event) {
   }
   streamLive = true;
   schedulePoll();
-  void reconcile();
+  void reconcile({ fresh: event.type === "stream.gap" });
 }
 function cancelStreamRetry() {
   if (streamRetry !== null) clearTimeout(streamRetry);
@@ -272,6 +281,7 @@ function storageChange(event) {
 }
 function visibilityChange() {
   if (document.hidden) {
+    reconcileQueued = false;
     cancelStreamRetry();
     streamRetryDelay = STREAM_RETRY_INITIAL_MS;
     if (poll) clearInterval(poll);
@@ -288,6 +298,7 @@ function visibilityChange() {
 function close() {
   opened = false;
   generation++;
+  reconcileQueued = false;
   cancelStreamRetry();
   streamRetryDelay = STREAM_RETRY_INITIAL_MS;
   if (poll) clearInterval(poll);
