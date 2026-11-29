@@ -242,7 +242,7 @@ function connectStream() {
   if (typeof EventSource === "undefined" || document.hidden) return;
   try {
     stream = new EventSource("/api/events/stream");
-    for (const name of ["hello", "task.queued", "task.started", "task.finished", "task.failed", "task.cancelled"])
+    for (const name of ["hello", "stream.gap", "task.queued", "task.started", "task.finished", "task.failed", "task.cancelled"])
       {stream.addEventListener(name, eventReceived);}
     stream.onopen = () => { if (!opened || document.hidden) return; streamLive = false; schedulePoll(); render(); };
     stream.onerror = () => {
