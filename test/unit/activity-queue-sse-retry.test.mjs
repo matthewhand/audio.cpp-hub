@@ -44,9 +44,11 @@ function harness({ constructionFailures = 0, listenerFailures = 0 } = {}) {
       attempts++;
       if (constructionFailures-- > 0) throw Error("synthetic constructor failure");
       this.readyState = FakeEventSource.CONNECTING;
+      this.listeners = new Map();
     }
-    addEventListener() {
+    addEventListener(type, fn) {
       if (listenerFailures-- > 0) throw Error("synthetic listener registration failure");
+      this.listeners.set(type, fn);
     }
     close() {
       closed++;
@@ -195,4 +197,17 @@ test("Activity: browser CONNECTING uses native reconnect; terminal CLOSED schedu
   assert.equal(h.attempts(), 2);
   assert.ok(h.scope.stream);
   assert.equal(h.timers.size, 0);
+});
+
+test("Activity: stream.gap listener is registered and valid payloads reconcile /api/tasks", () => {
+  const h = harness();
+  h.scope.connectStream();
+  assert.ok(h.scope.stream.listeners.has("stream.gap"), "stream.gap listener registered");
+  const handler = h.scope.stream.listeners.get("stream.gap");
+  handler({ type: "stream.gap", data: JSON.stringify({ dropped: 4, ts: 123456789 }) });
+  assert.equal(h.reconciles(), 1);
+  assert.equal(h.scope.streamLive, true);
+
+  handler({ type: "stream.gap", data: "{not-json" });
+  assert.equal(h.reconciles(), 1, "malformed stream.gap payload is ignored");
 });

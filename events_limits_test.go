@@ -298,6 +298,63 @@ func TestSSEStreamGapFrameReportsMissedEvents(t *testing.T) {
 	}
 }
 
+// Even if no further task events arrive on sub.ch, the next keepalive tick
+// must emit stream.gap before ": ping" when the subscriber has unreported drops.
+func TestSSEStreamGapReportedOnKeepaliveTick(t *testing.T) {
+	origPing := ssePingPeriod
+	ssePingPeriod = 25 * time.Millisecond
+	t.Cleanup(func() { ssePingPeriod = origPing })
+
+	bus := NewEventBus()
+	defer bus.Close()
+	w := newGatedSSEWriter()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req := httptest.NewRequest(http.MethodGet, "/api/events/stream", nil).WithContext(ctx)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		(&Hub{bus: bus}).handleEventStream(w, req)
+	}()
+
+	qa135Eventually(t, func() bool { return strings.Contains(w.snapshot(), "event: hello") },
+		"SSE hello frame was not written")
+
+	// Record an unreported drop on the live subscriber while sub.ch is empty so
+	// only the keepalive ticker branch can fire reportGap().
+	bus.mu.Lock()
+	if len(bus.subs) != 1 {
+		bus.mu.Unlock()
+		t.Fatalf("subscribers=%d, want 1", len(bus.subs))
+	}
+	for sub := range bus.subs {
+		sub.dropped += 2
+	}
+	bus.mu.Unlock()
+
+	qa135Eventually(t, func() bool { return strings.Contains(w.snapshot(), ": ping") },
+		"keepalive ping frame was not written")
+	body := w.snapshot()
+	gapAt := strings.Index(body, "event: stream.gap")
+	pingAt := strings.Index(body, ": ping")
+	if gapAt < 0 {
+		t.Fatalf("keepalive tick did not emit stream.gap: %q", body)
+	}
+	if !strings.Contains(body[gapAt:], `"dropped":2`) {
+		t.Fatalf("keepalive stream.gap did not report dropped=2: %q", body[gapAt:])
+	}
+	if gapAt > pingAt {
+		t.Fatalf("stream.gap must precede the keepalive ping: %q", body)
+	}
+
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("handler did not return after the client disconnected")
+	}
+}
+
 // The same loss must be visible without a client attached: /api/metrics/summary
 // is what an operator polls when the UI quietly stops updating.
 func TestEventStreamDropsReportedInMetrics(t *testing.T) {

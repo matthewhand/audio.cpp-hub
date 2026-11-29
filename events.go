@@ -251,6 +251,10 @@ func writeSSEFrame(w http.ResponseWriter, rc *http.ResponseController, frame []b
 	return rc.Flush()
 }
 
+// ssePingPeriod is the keepalive interval used by handleEventStream; tests
+// may shorten it temporarily while keeping the exported default constant fixed.
+var ssePingPeriod = ssePingInterval
+
 // handleEventStream serves GET /api/events/stream — the SSE push channel.
 // A "hello" event is sent on connect, a ": ping" comment keeps the connection
 // alive every ssePingInterval, and task lifecycle events arrive as named
@@ -315,7 +319,7 @@ func (h *Hub) handleEventStream(w http.ResponseWriter, r *http.Request) {
 		}
 		return writeSSEFrame(w, rc, []byte("event: "+eventStreamGap+"\ndata: "+string(data)+"\n\n"))
 	}
-	ping := time.NewTicker(ssePingInterval)
+	ping := time.NewTicker(ssePingPeriod)
 	defer ping.Stop()
 	for {
 		select {
