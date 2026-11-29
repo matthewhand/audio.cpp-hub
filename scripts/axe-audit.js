@@ -48,11 +48,8 @@ import { MockBackend } from "../e2e/mock-backend.mjs";
 const require = createRequire(import.meta.url);
 const AXE_SOURCE = require.resolve("axe-core/axe.min.js");
 
-/* 已登记的存量 WCAG 欠账（规则 id → 违规节点数）。修好即下调，删完即移除。
-   全部是 web/style.css 的前景/背景对比度，改配色才能修。 */
-const KNOWN_VIOLATIONS = {
-  "color-contrast": 66
-};
+/* 已登记的存量 WCAG 欠账（规则 id → 违规节点数）。修好即下调，删完即移除。 */
+const KNOWN_VIOLATIONS = {};
 
 /* axe 的规则标签集：WCAG 2.0/2.1 A + AA。 */
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];

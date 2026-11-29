@@ -7,10 +7,10 @@ A web management panel for [audio.cpp](https://github.com/0xShug0/audio.cpp): a 
 Repository: <https://github.com/matthewhand/audio.cpp-hub>
 
 > **Fork additions.** This fork tracks upstream and adds:
-> - security and lifecycle hardening for `/api` and `/v1` (path traversal, SSRF, CSRF, token-at-rest, atomic instance start) — proposed upstream PR #____
-> - pinned SHA-256 integrity checks for model/GGUF downloads — proposed upstream PR #____
-> - live speech-to-text pass-through and per-instance request/latency metrics — proposed upstream PR #____
-> - a host memory/swap guard before starting an instance — proposed upstream PR #____
+> - security and lifecycle hardening for `/api` and `/v1` (path traversal, SSRF, CSRF, token-at-rest, atomic instance start) — planned upstream PR
+> - pinned SHA-256 integrity checks for model/GGUF downloads — planned upstream PR
+> - live speech-to-text pass-through and per-instance request/latency metrics — planned upstream PR
+> - a host memory/swap guard before starting an instance — planned upstream PR
 > - a LAN fan-out router for multi-host voice farms (one OpenAI-compatible endpoint)
 > - the Studio v3 web UI on a design-token system (PWA, WCAG 2.1 AA, hash routing)
 > - an extended model catalog beyond upstream's
@@ -22,9 +22,9 @@ Repository: <https://github.com/matthewhand/audio.cpp-hub>
 
 ## Demo
 
-These clips are captured from the running web UI (Playwright recording + ffmpeg encoding), not mockups. Shorter ones use `<video>` (WebM + poster frame, so the whole clip is not fetched on first paint); the older GIFs are inlined.
+These animations are stitched with `ffmpeg` from real screenshots of the running web UI (not mockups) and embedded as inline Markdown GIFs so they play directly on GitHub.
 
-**Overview: model list and a ready instance** — the left rail lists launchable models and instance cards (the BreezeTTS instance is READY here); selecting a model opens its workspace on the right.
+**Overview: ready instances, advanced controls, command palette, and bilingual UI** — live instance telemetry on the left, model parameter forms, `Ctrl/Cmd-K` command palette, and Chinese/English switching on the right.
 
 ![hub-overview](docs/assets/hub-overview.gif)
 
@@ -32,24 +32,16 @@ These clips are captured from the running web UI (Playwright recording + ffmpeg 
 
 ![hub-tts](docs/assets/hub-tts.gif)
 
-**Launching an instance** — set the weights path and device, start the model, and wait for the health check to report it ready.
+**Live panels & observability** — Activity/Queue (live SSE), Operation History, Requests & Latency (`#/requests`), Usage & Performance Stats (`#/stats`), and Downloads Manager.
 
-<video src="docs/media/instance-start.webm" poster="docs/media/instance-start.poster.png" width="640" controls preload="none" loop muted playsinline></video>
+![hub-panels](docs/assets/hub-panels.gif)
 
-**Operation history** — open it from the 🕘 button in the header; expand a record inline and replay the reference / result audio.
+**Themes, interface modes, and launch dialog** — Light/Dark theme switching, Classic / Flow / Cockpit interface modes, and the Launch Model dialog.
 
-<video src="docs/media/history.webm" poster="docs/media/history.poster.png" width="640" controls preload="none" loop muted playsinline></video>
+![hub-themes-modes](docs/assets/hub-themes-modes.gif)
 
-**Download manager** — open it from the ⬇️ button in the header to watch weight-download progress and pause / resume / fill the path into the launch form.
-
-<video src="docs/media/downloads.webm" poster="docs/media/downloads.poster.png" width="640" controls preload="none" loop muted playsinline></video>
-
-**Theme switching** — system / light / dark, restored before first paint so there is no flash (see `web/boot.js`).
-
-<video src="docs/media/theme-switch.webm" poster="docs/media/theme-switch.poster.png" width="640" controls preload="none" loop muted playsinline></video>
-
-> Clips are recorded by `scripts/record-demos.cjs` from a **real running hub**; see
-> [`docs/media/README.md`](docs/media/README.md) for the scenario list and how to re-record.
+> Demo GIFs are stitched from a **real running hub** by `scripts/capture-readme-gifs.cjs`, with `scripts/record-demos.cjs` available for local WebM / MP4 capture; see
+> [`docs/media/README.md`](docs/media/README.md) for regeneration details.
 
 ## Diagrams
 
@@ -71,6 +63,7 @@ Architecture, deployment, sequence, data and operations diagrams — editable HT
 - **TTS operation history**: per-model synthesis records and result audio (no automatic eviction; delete manually), replayable from the history panel, with grouping and inline detail
 - **Voice library (reference audio)**: a global resource under `data/voices/` with unique names, rename / reference-text editing / preview
 - **OpenAI-compatible proxy**: `GET /v1/models` aggregates all ready instances; `POST|PUT /v1/*` (e.g. `/v1/audio/speech`) routes by the top-level `model` in the body, streaming large base64 through disk the whole way (see OpenAI API Compatibility below for the boundary)
+- **Request log & latency (#198)**: the header "Requests & latency" panel (`#/requests`) displays live per-instance status (loaded / cold / loading, time since last use, idle-unload countdown, VRAM / RAM, device, in-flight & queued), 15m / 1h time-to-first-audio and total duration P50 / P90, recent `/v1` requests (highlighting cold-load / restart-overlap / >100 ms chunk-gap flags) and streaming chunk timelines; metadata-only and in-memory. Callers may set `X-Client` to tag traffic sources; see [`docs/API.md`](docs/API.md)
 - **Built-in weight downloader**: `POST /api/downloads` performs multi-threaded ranged downloads from HuggingFace (or a modelscope mirror), with resume, pause/resume, and progress/speed stats; the authoritative package list is `model-packages.json`, and [`model_download_urls.md`](model_download_urls.md) is a reference for manual sources (Chinese)
 - **Device probing**: the start dialog can run `audiocpp_server --list-devices` and render available devices as a dropdown
 - **Windows-friendly**: system tray, auto-start, and subprocesses launched without a console window

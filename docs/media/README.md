@@ -52,8 +52,8 @@ Playwright。hub 不可达 / Playwright 缺失 / Chromium 启动失败时脚本�
 且总体约 4 MB，远小于旧 GIF。
 
 - **WebM + poster**：已提交，供 README / 发布说明引用。
-- **GIF / MP4**：体积大（同一场景 3–4 MB），默认**不提交**，按需本地生成或分渠道分发。
-  重新录制时用 `--gif` / `--mp4` 产出即可。
+- **GIF / MP4**：`record-demos.cjs` 会在系统存在 `ffmpeg` 时同时产出 `<name>.gif` 和 `<name>.mp4`（体积较大，默认**不提交**，`.gitignore` 已排除）。
+- **README 内联动画 GIF**：`README.md` / `README_EN.md` 使用 `docs/assets/*.gif` 以便在 GitHub 网页直接播放，可通过 `HUB_URL=http://127.0.0.1:18080 node scripts/capture-readme-gifs.cjs` 从真实运行的 hub 截取关键界面并由 `ffmpeg` 拼接生成。
 - **`tts` 场景**：`tts.webm` 约 4.4 MB 偏大，GIF 更大（约 9 MB），因此本目录的
   `tts.*` 一律不提交（`.gitignore` 已排除）；README 的 TTS 演示仍以
   `docs/assets/hub-tts.gif` 为准。重录：`node scripts/record-demos.cjs --scenario=tts`。

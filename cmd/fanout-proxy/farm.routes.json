@@ -27,10 +27,7 @@
   ],
   "routes": [
     {
-      "aliases": [
-        "breeze",
-        "expressive"
-      ],
+      "aliases": ["breeze", "expressive"],
       "targets": [
         {
           "hub": "http://10.0.0.30:18080",
@@ -39,10 +36,7 @@
       ]
     },
     {
-      "aliases": [
-        "qwen3-vd",
-        "voice-design-fast"
-      ],
+      "aliases": ["qwen3-vd", "voice-design-fast"],
       "targets": [
         {
           "hub": "http://10.0.0.30:18081",
@@ -51,10 +45,7 @@
       ]
     },
     {
-      "aliases": [
-        "sanotts",
-        "instant"
-      ],
+      "aliases": ["sanotts", "instant"],
       "maxInputChars": 160,
       "targets": [
         {
@@ -64,9 +55,7 @@
       ]
     },
     {
-      "aliases": [
-        "kokoro"
-      ],
+      "aliases": ["kokoro"],
       "strategy": "round_robin",
       "targets": [
         {
